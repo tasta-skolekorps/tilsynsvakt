@@ -40,8 +40,8 @@ public static class SyncCalendar
 
     public static DateOnly? PeriodEnd(DateOnly today)
     {
-        if (today >= new DateOnly(today.Year, 1, 5) && today <= new DateOnly(today.Year, 5, 29))
-            return new DateOnly(today.Year, 5, 29);
+        if (today >= new DateOnly(today.Year, 1, 5) && today <= new DateOnly(today.Year, 6, 18))
+            return new DateOnly(today.Year, 6, 18);
         if (today >= new DateOnly(today.Year, 9, 1) && today <= new DateOnly(today.Year, 11, 28))
             return new DateOnly(today.Year, 11, 28);
         return null;
