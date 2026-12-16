@@ -350,12 +350,35 @@ async function loadGuards() {
   }
 }
 
+// Guard shifts run Tuesday–Thursday, so their season periods come from those usage-plan entries.
+function guardSeasonPeriods(plan) {
+  const seen = new Map();
+  for (const entry of plan?.entries ?? []) {
+    if (entry.day < 2 || entry.day > 4) continue;
+    for (const period of entry.periods ?? []) seen.set(`${period.from}/${period.to}`, period);
+  }
+  return [...seen.values()];
+}
+
+// Shows through the end of the current season, or the whole next season when between seasons.
+function shiftWindow(today, plan) {
+  const year = Number(today.slice(0, 4));
+  const ends = [];
+  for (const period of guardSeasonPeriods(plan)) {
+    for (const startYear of [year - 1, year, year + 1]) {
+      const endYear = period.from <= period.to ? startYear : startYear + 1;
+      const end = `${endYear}-${period.to}`;
+      if (end >= today) ends.push(end);
+    }
+  }
+  const maxEnd = addDays(today, 365);
+  const seasonEnd = ends.sort()[0];
+  const until = seasonEnd ?? addDays(today, 89);
+  return { from: today, to: until < maxEnd ? until : maxEnd };
+}
+
 async function loadShifts({ message } = {}) {
-  const from = todayIso();
-  const windowEnd = new Date(dateFromIso(from).getTime() + 89 * 86400000).toISOString().slice(0, 10);
-  // Only the current calendar year's shifts are published; later years are added by the board.
-  const yearEnd = `${from.slice(0, 4)}-12-31`;
-  const until = windowEnd < yearEnd ? windowEnd : yearEnd;
+  const { from, to: until } = shiftWindow(todayIso(), state.usagePlan);
   for (const container of [elements.myShifts, elements.allShifts]) {
     container.replaceChildren(node("p", "loading", "Laster vaktliste …"));
   }
