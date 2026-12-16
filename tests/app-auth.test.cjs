@@ -40,7 +40,7 @@ async function run() {
       await page.route(`${apiOrigin}/**`, async route => {
         const request = route.request();
         const url = new URL(request.url());
-        requests.push({ pathname: url.pathname, method: request.method(), apiKey: request.headers()["x-api-key"] ?? null, body: request.postData() });
+        requests.push({ pathname: url.pathname, search: url.search, method: request.method(), apiKey: request.headers()["x-api-key"] ?? null, body: request.postData() });
         if (url.pathname === "/api/auth/login") {
           if (login) return login(route, request);
           const body = JSON.parse(request.postData() || "{}");
@@ -258,6 +258,22 @@ async function run() {
       assert.deepEqual(errors, []);
       await context.close();
       console.log("PASS: day picker shows other weekdays without now/next highlighting");
+    }
+
+    // Shift window: through the end of the current season, or the whole next season between seasons.
+    for (const [name, now, expected] of [
+      ["inside autumn", fixedNow, "?from=2026-10-06&to=2026-11-28"],
+      ["between seasons across new year", new Date("2026-12-16T21:00:00+01:00"), "?from=2026-12-16&to=2027-06-18"],
+      ["inside spring", new Date("2027-03-02T12:00:00+01:00"), "?from=2027-03-02&to=2027-06-18"],
+    ]) {
+      const { context, page, errors, requests } = await openPage({ now, storage: { "tilsynsvakt.apiKey": fixtureKey } });
+      await page.waitForFunction(() => document.querySelectorAll("#guard-select option").length > 1);
+      await page.locator("#all-shifts .loading").waitFor({ state: "detached" });
+      const shiftRequests = requests.filter(request => request.pathname === "/api/shifts");
+      assert.deepEqual(shiftRequests.map(request => request.search), [expected], name);
+      assert.deepEqual(errors, []);
+      await context.close();
+      console.log(`PASS: shift window ${name}`);
     }
 
     console.log(`Screenshots: ${screenshots}`);
