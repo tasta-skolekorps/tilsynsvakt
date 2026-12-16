@@ -73,7 +73,11 @@ async function run() {
       assert.match(await page.locator("#totals").innerText(), /5,5/);
       // Week 41: open board Monday 05.10 counts as 5 hours, plus the assigned 5,5-hour Tuesday.
       assert.deepEqual(await page.locator("#week-totals tbody tr").evaluateAll(rows =>
-        rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [["Uke 41", "10,5", "2 vakter"]]);
+        rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [
+      ["Uke 34", "5,0", "1 vakt"], ["Uke 35", "5,0", "1 vakt"], ["Uke 36", "5,0", "1 vakt"], ["Uke 41", "10,5", "2 vakter"],
+    ]);
+    assert.deepEqual(await page.locator("#week-totals tfoot tr").evaluateAll(rows =>
+      rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [["Totalt", "25,5", "5 vakter"]]);
       const beforeTabSwitch = requests.length;
       await page.getByRole("tab", { name: "Vakter", exact: true }).click();
       assert.equal(new URL(page.url()).hash, "#vakter");
