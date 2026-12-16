@@ -454,6 +454,11 @@ select, input[type="date"], textarea { border: var(--outline); border-radius: 0;
 .admin-total-table th:nth-child(2) { width: 16%; }
 .admin-total-table th:nth-child(3) { width: 19%; }
 .admin-total-table td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-total-row:has(+ .admin-total-shifts) > * { border-bottom: 1px solid var(--line); }
+.admin-shift-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.admin-shift-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.admin-shift-date { min-width: 9.5em; font-weight: 700; }
+.admin-shift-hours { min-width: 5.5em; font-variant-numeric: tabular-nums; }
 .week-dates { color: var(--muted); }
 .week-board, .week-none { color: var(--muted); }
 .week-closed { color: var(--muted); font-style: italic; }
