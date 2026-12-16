@@ -99,7 +99,7 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private readonly HttpClient _client = factory.CreateClient();
     private static readonly DateOnly[] AvailableTestDates = Enumerable
-        .Range(0, DateOnly.Parse("2027-05-29").DayNumber - DateOnly.Parse("2027-01-05").DayNumber + 1)
+        .Range(0, DateOnly.Parse("2027-06-18").DayNumber - DateOnly.Parse("2027-01-05").DayNumber + 1)
         .Select(offset => DateOnly.FromDayNumber(DateOnly.Parse("2027-01-05").DayNumber + offset))
         .Where(date => date.DayOfWeek is DayOfWeek.Tuesday or DayOfWeek.Wednesday or DayOfWeek.Thursday)
         .ToArray();

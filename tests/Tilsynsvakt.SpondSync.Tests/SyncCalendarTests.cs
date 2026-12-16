@@ -31,12 +31,12 @@ public sealed class SyncCalendarTests
         Assert.Equal(DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture), SyncCalendar.Today(Parse(instant)));
 
     [Theory]
-    [InlineData("2026-01-05", "2026-05-29")]
-    [InlineData("2026-05-29", "2026-05-29")]
+    [InlineData("2026-01-05", "2026-06-18")]
+    [InlineData("2026-06-18", "2026-06-18")]
     [InlineData("2026-09-01", "2026-11-28")]
     [InlineData("2026-11-28", "2026-11-28")]
     [InlineData("2026-01-04", null)]
-    [InlineData("2026-05-30", null)]
+    [InlineData("2026-06-19", null)]
     [InlineData("2026-08-31", null)]
     [InlineData("2026-11-29", null)]
     public void PeriodEnd_RespectsInclusiveSeasonBoundaries(string today, string? expected)

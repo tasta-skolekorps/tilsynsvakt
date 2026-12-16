@@ -77,7 +77,7 @@ Admin endpoints are only mapped when `Admin:ApiKey` or both `Admin:Username` and
 | `Storage:TableName` | Table name (default `Tilsynsvakt`) |
 | `Storage:CreateTable` | Create the table on startup (`true` in Development and on ACA publish) |
 | `Frontend:Origin` | The single allowed CORS origin (origin only, no path) |
-| `Calendar:Periods`, `Calendar:Closed` | Shift periods (01.09–28.11, 05.01–29.05) and closed date ranges |
+| `Calendar:Periods`, `Calendar:Closed` | Shift periods (01.09–28.11, 05.01–18.06) and closed date ranges |
 | `Access:Password` | Shared password for `POST /api/auth/login` – required in every environment (the API refuses to start without it); secret, never in the repo |
 | `RateLimit:MutationsPerMinute`, `RateLimit:AdminPerMinute`, `RateLimit:LoginPerMinute` | Per-IP rate limits (defaults 30 / 20 / 10) |
 | `Admin:ApiKey`, `Admin:Username`, `Admin:Password` | Admin credentials – secrets, never in the repo |

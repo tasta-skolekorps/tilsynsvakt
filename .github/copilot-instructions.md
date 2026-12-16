@@ -39,7 +39,7 @@ Questions: Leif Bjarte Johansson, 924 23 946, leif.bjarte@gmail.com.
 - **Monday:** board representatives.
 - **Tuesday–Thursday:** band parents, per the roster on the website.
 - **Friday:** no activity.
-- Outside the periods 01.09–28.11 and 05.01–29.05, only Monday (skolekorps) has activity.
+- Outside the periods 01.09–28.11 and 05.01–18.06, only Monday (skolekorps) has activity.
 - The guard is responsible for the **gym hall** only, not *musikkaula* (music hall).
 
 ## Usage plan 2026–2027 (gym hall)
@@ -48,13 +48,13 @@ Questions: Leif Bjarte Johansson, 924 23 946, leif.bjarte@gmail.com.
 
 | Day | Time | Group | Contact | Period |
 |-----|------|-------|---------|--------|
-| Mandag | 17:00–18:30 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–29.05 |
+| Mandag | 17:00–18:30 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–18.06 |
 | Mandag | 18:30–22:00 | Tasta skolekorps | Merete Gustavson, 907 41 260, msl@lyse.net | Whole school year |
-| Tirsdag | 17:00–20:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–29.05 |
-| Tirsdag | 20:00–22:00 | Pol Idrettslag | Tor Gunnar Tollaksen, 470 84 832, tor.gunnar.tollaksen@gmail.com | 01.09–28.11, 05.01–29.05 |
-| Onsdag | 17:00–21:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–29.05 |
+| Tirsdag | 17:00–20:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–18.06 |
+| Tirsdag | 20:00–22:00 | Pol Idrettslag | Tor Gunnar Tollaksen, 470 84 832, tor.gunnar.tollaksen@gmail.com | 01.09–28.11, 05.01–18.06 |
+| Onsdag | 17:00–21:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–18.06 |
 | Onsdag | 21:00–22:00 | *Ledig* (free) | – | – |
-| Torsdag | 17:00–21:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–29.05 |
+| Torsdag | 17:00–21:00 | Tasta turn | May Brit H. Osaland, 979 81 385, mbho@proconri.no | 01.09–28.11, 05.01–18.06 |
 | Torsdag | 21:00–22:00 | *Ledig* (free) | – | – |
 
 Musikkaula (not the guard's responsibility): skolekorps Mon 17:45–20:30 and Wed 14–21; Tasta Historielag Wed 19–22 (4–5 meetings per year).
