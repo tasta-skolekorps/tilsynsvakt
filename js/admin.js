@@ -2,6 +2,7 @@ const config = window.TILSYNSVAKT_CONFIG ?? {};
 const apiBaseUrl = (config.apiBaseUrl ?? "").replace(/\/$/, "");
 const requestTimeoutMs = 15000;
 const boardMondayHours = 5;
+const boardAutumnStart = "08-17";
 const storageKeys = {
   username: "tilsynsvakt.admin.username",
   password: "tilsynsvakt.admin.password",
@@ -164,7 +165,7 @@ async function loadAdminData(version) {
   state.duties = dutyList.duties;
   setLoggedIn(true);
   renderTotals(dutyList.totals);
-  renderWeekTotals(dutyList.duties);
+  renderWeekTotals(dutyList.duties, selectedSeason(), dutyList.from);
   renderDuties(dutyList.duties);
   renderGuardList();
   seasonRangeElement.textContent = `${formatDate(dutyList.from)}–${formatDate(dutyList.to)}`;
@@ -249,10 +250,25 @@ function renderTotals(totals) {
   `;
 }
 
-function renderWeekTotals(duties) {
+function boardMondaysBefore(seasonFrom) {
+  const [year] = seasonFrom.split("-").map(Number);
+  const [month, day] = boardAutumnStart.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const mondays = [];
+  for (; date.toISOString().slice(0, 10) < seasonFrom; date.setUTCDate(date.getUTCDate() + 1)) {
+    if (date.getUTCDay() === 1) {
+      mondays.push({ date: date.toISOString().slice(0, 10), dayOfWeek: "monday", guard: null });
+    }
+  }
+  return mondays;
+}
+
+function renderWeekTotals(duties, season, seasonFrom) {
   const weeks = new Map();
+  // The autumn season starts before the guard periods; until then only the board covers Mondays.
+  const allDuties = season === "autumn" ? [...boardMondaysBefore(seasonFrom), ...duties] : duties;
   // Mondays are always covered by the board (styret), 17:00–22:00, whether or not a guard is assigned.
-  duties.filter(duty => duty.guard || duty.dayOfWeek === "monday").forEach(duty => {
+  allDuties.filter(duty => duty.guard || duty.dayOfWeek === "monday").forEach(duty => {
     const { year, week } = isoWeek(duty.date);
     const key = `${year}-${String(week).padStart(2, "0")}`;
     const entry = weeks.get(key) ?? { week, hours: 0, count: 0 };
@@ -267,6 +283,8 @@ function renderWeekTotals(duties) {
   }
 
   const rows = [...weeks.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const totalHours = rows.reduce((sum, [, entry]) => sum + entry.hours, 0);
+  const totalCount = rows.reduce((sum, [, entry]) => sum + entry.count, 0);
   weekTotalsElement.innerHTML = `
     <table class="week-table admin-total-table" aria-labelledby="week-totals-heading">
       <thead>
@@ -285,6 +303,13 @@ function renderWeekTotals(duties) {
           </tr>
         `).join("")}
       </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Totalt</th>
+          <td>${formatHours(totalHours)}</td>
+          <td>${totalCount} ${totalCount === 1 ? "vakt" : "vakter"}</td>
+        </tr>
+      </tfoot>
     </table>
   `;
 }
