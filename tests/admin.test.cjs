@@ -71,8 +71,9 @@ async function run() {
       assert.equal(await page.getByRole("tab", { name: "Summering" }).getAttribute("aria-selected"), "true");
       assert.equal(await page.locator("#vakter").isVisible(), false);
       assert.match(await page.locator("#totals").innerText(), /5,5/);
+      // Week 41: open board Monday 05.10 counts as 5 hours, plus the assigned 5,5-hour Tuesday.
       assert.deepEqual(await page.locator("#week-totals tbody tr").evaluateAll(rows =>
-        rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [["Uke 41", "5,5", "1 vakt"]]);
+        rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [["Uke 41", "10,5", "2 vakter"]]);
       const beforeTabSwitch = requests.length;
       await page.getByRole("tab", { name: "Vakter", exact: true }).click();
       assert.equal(new URL(page.url()).hash, "#vakter");

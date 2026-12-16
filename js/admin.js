@@ -1,6 +1,7 @@
 const config = window.TILSYNSVAKT_CONFIG ?? {};
 const apiBaseUrl = (config.apiBaseUrl ?? "").replace(/\/$/, "");
 const requestTimeoutMs = 15000;
+const boardMondayHours = 5;
 const storageKeys = {
   username: "tilsynsvakt.admin.username",
   password: "tilsynsvakt.admin.password",
@@ -250,11 +251,12 @@ function renderTotals(totals) {
 
 function renderWeekTotals(duties) {
   const weeks = new Map();
-  duties.filter(duty => duty.guard).forEach(duty => {
+  // Mondays are always covered by the board (styret), 17:00–22:00, whether or not a guard is assigned.
+  duties.filter(duty => duty.guard || duty.dayOfWeek === "monday").forEach(duty => {
     const { year, week } = isoWeek(duty.date);
     const key = `${year}-${String(week).padStart(2, "0")}`;
     const entry = weeks.get(key) ?? { week, hours: 0, count: 0 };
-    entry.hours += duty.durationHours;
+    entry.hours += duty.dayOfWeek === "monday" ? boardMondayHours : duty.durationHours;
     entry.count++;
     weeks.set(key, entry);
   });
