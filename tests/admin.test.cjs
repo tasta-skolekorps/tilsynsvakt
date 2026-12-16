@@ -117,9 +117,22 @@ async function run() {
       await page.locator(".season-option", { hasText: "Januar–juni" }).click();
       await page.waitForFunction(() => document.querySelector("#notice").hidden);
       assert.ok(requests.some(request => request.search.includes("season=spring")));
+      const checkOutOptions = await page.locator("#checkout-2026-10-08 option").allTextContents();
+      assert.deepEqual(checkOutOptions.slice(0, 3), ["Ikke registrert", "17:00", "17:30"]);
+      assert.equal(checkOutOptions.at(-1), "23:30");
+      await page.locator("#guard-2026-10-08").selectOption("1");
+      await page.locator("#checkout-2026-10-08").selectOption("21:30");
+      const scrollBeforeSave = await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+        return window.scrollY;
+      });
+      const reloadAfterSave = page.waitForResponse(response => response.request().method() === "GET" && response.url().includes("/api/admin/duties"));
       await page.locator(".admin-duty-form button[type=submit]").click();
+      await reloadAfterSave;
       await page.waitForFunction(() => document.querySelector("#notice").hidden);
-      assert.ok(requests.some(request => request.method === "PUT"));
+      const savedDuty = requests.filter(request => request.method === "PUT").at(-1);
+      assert.deepEqual(JSON.parse(savedDuty.body), { guardId: 1, checkOutTime: "21:30" });
+      assert.equal(await page.evaluate(() => window.scrollY), scrollBeforeSave);
       await page.screenshot({ path: path.join(screenshots, `duties-${viewport.width}.png`), fullPage: true });
       await page.getByRole("tab", { name: "Summering" }).click();
       await page.screenshot({ path: path.join(screenshots, `summary-${viewport.width}.png`), fullPage: true });

@@ -356,9 +356,11 @@ function renderDuties(allDuties) {
           </div>
           <span class="status-tag ${duty.guard ? "status-taken" : "status-open"}">${duty.guard ? "Tatt" : "Ledig"}</span>
         </div>
-        <p class="shift-guard">${duty.guard ? escapeHtml(duty.guard.name) : "Ingen tilsynsvakt valgt"}</p>
+        <div class="admin-duty-summary">
+          <p class="shift-guard">${duty.guard ? escapeHtml(duty.guard.name) : "Ingen tilsynsvakt valgt"}</p>
+          <span class="admin-duty-time">${escapeHtml(duty.scheduledStart)}–${escapeHtml(duty.endTime)}</span>
+        </div>
         <div class="admin-meta">
-          <span>${escapeHtml(duty.scheduledStart)}–${escapeHtml(duty.endTime)}</span>
           <span>${formatHours(duty.durationHours)} timer</span>
           <span class="badge ${duty.hasRecordedCheckOut ? "badge-actual" : "badge-planned"}">${duty.hasRecordedCheckOut ? "Registrert utsjekk" : "Planlagt slutt"}</span>
         </div>
@@ -366,7 +368,7 @@ function renderDuties(allDuties) {
           <label for="${selectId}">Tilsynsvakt (musikantens etternavn)</label>
           <select id="${selectId}" name="guardId">${options}</select>
           <label for="${timeId}">Utsjekk (hh:mm)</label>
-          <input id="${timeId}" name="checkOutTime" type="time" step="1800" value="${duty.hasRecordedCheckOut ? escapeHtml(duty.endTime) : ""}">
+          <select id="${timeId}" name="checkOutTime">${renderCheckOutOptions(duty.hasRecordedCheckOut ? duty.endTime : "")}</select>
           <div class="shift-actions">
             <button class="button button-primary" type="submit">Lagre</button>
           </div>
@@ -398,7 +400,7 @@ function renderDuties(allDuties) {
             checkOutTime: guardId ? checkOutTime : null,
           }),
         });
-        await loadAdminDataSafely();
+        await reloadKeepingScroll();
       } catch (error) {
         if (error.message === "Unauthorized") setLoggedIn(false);
         renderNotice(error.message === "Unauthorized"
@@ -407,6 +409,26 @@ function renderDuties(allDuties) {
       }
     });
   });
+}
+
+// A select of 24-hour slots avoids the locale-dependent AM/PM display of <input type="time">.
+function renderCheckOutOptions(selected) {
+  const slots = [];
+  for (let minutes = 17 * 60; minutes < 24 * 60; minutes += 30) {
+    slots.push(`${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
+  }
+  if (selected && !slots.includes(selected)) slots.push(selected);
+  slots.sort();
+  return [`<option value=""${selected ? "" : " selected"}>Ikke registrert</option>`]
+    .concat(slots.map(slot => `<option value="${escapeHtml(slot)}"${slot === selected ? " selected" : ""}>${escapeHtml(slot)}</option>`))
+    .join("");
+}
+
+// Reloading swaps content for loading placeholders, which would otherwise jump the page to the top.
+async function reloadKeepingScroll() {
+  const scrollY = window.scrollY;
+  await loadAdminDataSafely();
+  window.scrollTo({ top: scrollY, behavior: "instant" });
 }
 
 function sortGuardsByName(guards) {
@@ -486,7 +508,7 @@ function readGuardForm(form) {
 async function saveGuard(path, method, body, successMessage) {
   try {
     await apiFetch(path, { method, body: JSON.stringify(body) });
-    await loadAdminDataSafely();
+    await reloadKeepingScroll();
     renderNotice(successMessage, "success");
     return true;
   } catch (error) {
