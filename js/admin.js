@@ -21,6 +21,7 @@ const logoutButton = document.querySelector("#logout");
 const seasonForm = document.querySelector("#season-form");
 const dutiesElement = document.querySelector("#duties");
 const totalsElement = document.querySelector("#totals");
+const weekTotalsElement = document.querySelector("#week-totals");
 const seasonRangeElement = document.querySelector("#season-range");
 const seasonInputs = document.querySelectorAll("input[name=season]");
 const yearInput = document.querySelector("#year");
@@ -125,6 +126,7 @@ async function loadAdminDataSafely() {
   } catch (error) {
     if (version !== state.loadVersion) return;
     totalsElement.innerHTML = '<p class="empty-state">Kunne ikke laste summeringen. Prøv igjen.</p>';
+    weekTotalsElement.innerHTML = '<p class="empty-state">Kunne ikke laste summeringen. Prøv igjen.</p>';
     dutiesElement.innerHTML = '<p class="empty-state">Kunne ikke laste vaktene. Prøv igjen.</p>';
     guardListElement.innerHTML = '<p class="empty-state">Kunne ikke laste musikantene. Prøv igjen.</p>';
     if (error.message === "Unauthorized") {
@@ -147,6 +149,7 @@ async function loadAdminData(version) {
 
   renderNotice("Laster …");
   totalsElement.innerHTML = '<p class="loading">Laster summering …</p>';
+  weekTotalsElement.innerHTML = '<p class="loading">Laster summering …</p>';
   dutiesElement.innerHTML = '<p class="loading">Laster vakter …</p>';
   guardListElement.innerHTML = '<p class="loading">Laster musikanter …</p>';
   const [guards, dutyList] = await Promise.all([
@@ -160,6 +163,7 @@ async function loadAdminData(version) {
   state.duties = dutyList.duties;
   setLoggedIn(true);
   renderTotals(dutyList.totals);
+  renderWeekTotals(dutyList.duties);
   renderDuties(dutyList.duties);
   renderGuardList();
   seasonRangeElement.textContent = `${formatDate(dutyList.from)}–${formatDate(dutyList.to)}`;
@@ -242,6 +246,55 @@ function renderTotals(totals) {
       </tbody>
     </table>
   `;
+}
+
+function renderWeekTotals(duties) {
+  const weeks = new Map();
+  duties.filter(duty => duty.guard).forEach(duty => {
+    const { year, week } = isoWeek(duty.date);
+    const key = `${year}-${String(week).padStart(2, "0")}`;
+    const entry = weeks.get(key) ?? { week, hours: 0, count: 0 };
+    entry.hours += duty.durationHours;
+    entry.count++;
+    weeks.set(key, entry);
+  });
+
+  if (!weeks.size) {
+    weekTotalsElement.innerHTML = '<p class="empty-state">Ingen vakter er tildelt i valgt sesong.</p>';
+    return;
+  }
+
+  const rows = [...weeks.entries()].sort(([a], [b]) => a.localeCompare(b));
+  weekTotalsElement.innerHTML = `
+    <table class="week-table admin-total-table" aria-labelledby="week-totals-heading">
+      <thead>
+        <tr>
+          <th scope="col">Uke</th>
+          <th scope="col">Timer</th>
+          <th scope="col">Vakter</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([, entry]) => `
+          <tr>
+            <th scope="row">Uke ${entry.week}</th>
+            <td>${formatHours(entry.hours)}</td>
+            <td>${entry.count} ${entry.count === 1 ? "vakt" : "vakter"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function isoWeek(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  // Move to the Thursday of the same ISO week; its year is the ISO week-year.
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+  const weekYear = date.getUTCFullYear();
+  const week = Math.ceil(((date - Date.UTC(weekYear, 0, 1)) / 86400000 + 1) / 7);
+  return { year: weekYear, week };
 }
 
 function renderGuardShifts(guard) {

@@ -71,6 +71,8 @@ async function run() {
       assert.equal(await page.getByRole("tab", { name: "Summering" }).getAttribute("aria-selected"), "true");
       assert.equal(await page.locator("#vakter").isVisible(), false);
       assert.match(await page.locator("#totals").innerText(), /5,5/);
+      assert.deepEqual(await page.locator("#week-totals tbody tr").evaluateAll(rows =>
+        rows.map(row => [...row.children].map(cell => cell.textContent.trim()))), [["Uke 41", "5,5", "1 vakt"]]);
       const beforeTabSwitch = requests.length;
       await page.getByRole("tab", { name: "Vakter", exact: true }).click();
       assert.equal(new URL(page.url()).hash, "#vakter");
