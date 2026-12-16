@@ -231,15 +231,39 @@ function renderTotals(totals) {
       </thead>
       <tbody>
         ${totals.map(total => `
-          <tr>
+          <tr class="admin-total-row">
             <th scope="row">${escapeHtml(total.guard.name)}</th>
             <td>${formatHours(total.totalHours)}</td>
             <td>${total.dutyCount} ${total.dutyCount === 1 ? "vakt" : "vakter"}</td>
             <td class="muted">${total.dutiesWithoutCheckOut === 0 ? "Alle registrert" : `${total.dutiesWithoutCheckOut} ${total.dutiesWithoutCheckOut === 1 ? "vakt" : "vakter"} bruker planlagt slutt`}</td>
           </tr>
+          ${renderGuardShifts(total.guard)}
         `).join("")}
       </tbody>
     </table>
+  `;
+}
+
+function renderGuardShifts(guard) {
+  const shifts = state.duties
+    .filter(duty => duty.guard?.id === guard.id)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!shifts.length) return "";
+
+  return `
+    <tr class="admin-total-shifts">
+      <td colspan="4">
+        <ul class="admin-shift-list" aria-label="Vakter for ${escapeHtml(guard.name)}">
+          ${shifts.map(duty => `
+            <li>
+              <span class="admin-shift-date">${translateDay(duty.dayOfWeek)} ${formatDate(duty.date)}</span>
+              <span class="admin-shift-hours">${formatHours(duty.durationHours)} timer</span>
+              <span class="badge ${duty.hasRecordedCheckOut ? "badge-actual" : "badge-planned"}">${duty.hasRecordedCheckOut ? "Registrert utsjekk" : "Planlagt slutt"}</span>
+            </li>
+          `).join("")}
+        </ul>
+      </td>
+    </tr>
   `;
 }
 

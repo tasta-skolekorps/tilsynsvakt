@@ -239,6 +239,21 @@ async function run() {
     await empty.context.close();
     console.log("PASS: empty season states");
 
+    const recorded = { ...dutyList.duties[1], date: "2026-09-29", dayOfWeek: "tuesday", status: "taken", guard,
+      endTime: "21:00", hasRecordedCheckOut: true, durationHours: 4.5 };
+    const perGuard = await openPage({ viewport: { width: 390, height: 844 }, responder: route => route.fulfill({ json: { ...dutyList,
+      duties: [...dutyList.duties, recorded],
+      totals: [{ guard, dutyCount: 2, totalHours: 10, dutiesWithoutCheckOut: 1 }] } }) });
+    await perGuard.page.locator("#totals table").waitFor();
+    const shiftList = perGuard.page.getByRole("list", { name: `Vakter for ${guard.name}` });
+    assert.deepEqual(await shiftList.locator("li").evaluateAll(items => items.map(item => item.textContent.replace(/\s+/g, " ").trim())), [
+      "Tirsdag 29.09.2026 4,5 timer Registrert utsjekk",
+      "Tirsdag 06.10.2026 5,5 timer Planlagt slutt",
+    ]);
+    assert.equal(await perGuard.page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await perGuard.context.close();
+    console.log("PASS: per-guard shift list sorted by date with hours and checkout badge");
+
     const inactiveGuard = adminGuards.find(candidate => candidate.active === false);
     const outside = await openPage({ hash: "#vakter", responder: route => route.fulfill({ json: { ...dutyList,
       duties: [{ ...dutyList.duties[2], status: "taken", guard: inactiveGuard }] } }) });
