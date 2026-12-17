@@ -241,7 +241,7 @@ function renderTotals(totals) {
             <th scope="row">${escapeHtml(total.guard.name)}</th>
             <td>${formatHours(total.totalHours)}</td>
             <td>${total.dutyCount} ${total.dutyCount === 1 ? "vakt" : "vakter"}</td>
-            <td class="muted">${total.dutiesWithoutCheckOut === 0 ? "Alle registrert" : `${total.dutiesWithoutCheckOut} ${total.dutiesWithoutCheckOut === 1 ? "vakt" : "vakter"} bruker planlagt slutt`}</td>
+            <td class="muted">${total.dutyCount === 0 ? "–" : total.dutiesWithoutCheckOut === 0 ? "Alle registrert" : `${total.dutiesWithoutCheckOut} ${total.dutiesWithoutCheckOut === 1 ? "vakt" : "vakter"} bruker planlagt slutt`}</td>
           </tr>
           ${renderGuardShifts(total.guard)}
         `).join("")}

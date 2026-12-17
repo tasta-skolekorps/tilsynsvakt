@@ -450,11 +450,29 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(5.5m, tuesday.GetProperty("durationHours").GetDecimal());
 
         var totals = document.RootElement.GetProperty("totals").EnumerateArray().ToArray();
-        var total = Assert.Single(totals);
-        Assert.Equal(guard.Id, total.GetProperty("guard").GetProperty("id").GetInt32());
+        var total = Assert.Single(totals, item => item.GetProperty("guard").GetProperty("id").GetInt32() == guard.Id);
         Assert.Equal(2, total.GetProperty("dutyCount").GetInt32());
         Assert.Equal(10.0m, total.GetProperty("totalHours").GetDecimal());
         Assert.Equal(1, total.GetProperty("dutiesWithoutCheckOut").GetInt32());
+    }
+
+    [Fact]
+    public async Task Admin_duty_totals_include_active_guards_without_duties()
+    {
+        var idle = await CreateGuardAsync();
+        var inactive = await CreateGuardAsync();
+        await DeactivateGuardAsync(inactive.Id);
+
+        using var response = await SendAdminAsync(HttpMethod.Get, "/api/admin/duties?season=autumn&year=2026");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+
+        var totals = document.RootElement.GetProperty("totals").EnumerateArray().ToArray();
+        var total = Assert.Single(totals, item => item.GetProperty("guard").GetProperty("id").GetInt32() == idle.Id);
+        Assert.Equal(0, total.GetProperty("dutyCount").GetInt32());
+        Assert.Equal(0m, total.GetProperty("totalHours").GetDecimal());
+        Assert.Equal(0, total.GetProperty("dutiesWithoutCheckOut").GetInt32());
+        Assert.DoesNotContain(totals, item => item.GetProperty("guard").GetProperty("id").GetInt32() == inactive.Id);
     }
 
     [Fact]
