@@ -259,6 +259,16 @@ async function run() {
     await empty.context.close();
     console.log("PASS: empty season states");
 
+    const idleGuard = { id: 99, name: "Uten Vakter", phone: "400 00 099" };
+    const zero = await openPage({ responder: route => route.fulfill({ json: { ...dutyList, duties: [],
+      totals: [{ guard: idleGuard, dutyCount: 0, totalHours: 0, dutiesWithoutCheckOut: 0 }] } }) });
+    await zero.page.locator("#totals table").waitFor();
+    assert.deepEqual(await zero.page.locator("#totals tbody tr").evaluateAll(rows => rows.map(row => row.textContent.replace(/\s+/g, " ").trim())), [
+      "Uten Vakter 0,0 0 vakter –",
+    ]);
+    await zero.context.close();
+    console.log("PASS: guard without duties is listed with zero totals");
+
     const recorded = { ...dutyList.duties[1], date: "2026-09-29", dayOfWeek: "tuesday", status: "taken", guard,
       endTime: "21:00", hasRecordedCheckOut: true, durationHours: 4.5 };
     const perGuard = await openPage({ viewport: { width: 390, height: 844 }, responder: route => route.fulfill({ json: { ...dutyList,

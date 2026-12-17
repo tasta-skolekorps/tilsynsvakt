@@ -93,8 +93,9 @@ public static class AdminEndpoints
         }
 
         var shifts = await stores.GetAdminShiftsAsync(from, to, calendar, ct);
+        var activeGuards = await stores.GetActiveGuardsAsync(ct);
         var duties = shifts.Select(ToAdminDuty).ToArray();
-        var totals = duties
+        var dutyTotals = duties
             .Where(duty => duty.Guard is not null)
             .GroupBy(duty => duty.Guard!, duty => duty, (guard, grouped) =>
             {
@@ -105,6 +106,12 @@ public static class AdminEndpoints
                     entries.Sum(entry => entry.DurationHours),
                     entries.Count(entry => !entry.HasRecordedCheckOut));
             })
+            .ToArray();
+        var guardIdsWithDuties = dutyTotals.Select(total => total.Guard.Id).ToHashSet();
+        var totals = dutyTotals
+            .Concat(activeGuards
+                .Where(guard => !guardIdsWithDuties.Contains(guard.Id))
+                .Select(guard => new AdminDutyTotalDto(guard, 0, 0m, 0)))
             .OrderBy(total => total.Guard.Name, StringComparer.Ordinal)
             .ToArray();
 
